@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [v1.0.3] - 2026-12-25
+
+### Refactoring
+* refactor: move reason and timing attributes to climate entity and drop status/reason sensors
+
 ## [v1.0.2] - 2026-12-25
 
 ### Features
