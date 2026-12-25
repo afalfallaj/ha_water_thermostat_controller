@@ -1,0 +1,347 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Core thermostat",
+        "description": "Select one water temperature sensor and at least one physical relay switch. Additional steps will appear automatically for each enabled channel (temperatures in **{unit}**).",
+        "data": {
+          "name": "Name",
+          "temperature_sensor": "Temperature sensor",
+          "heater_switch": "Heater relay switch",
+          "cooler_switch": "Cooler relay switch"
+        },
+        "data_description": {
+          "name": "Friendly name for the thermostat device and its entities.",
+          "temperature_sensor": "Water temperature sensor used for control and chart history.",
+          "heater_switch": "Optional physical switch controlling the heating element.",
+          "cooler_switch": "Optional physical switch controlling the cooling element."
+        },
+        "sections": {
+          "thermostat_limits": {
+            "name": "Range & keep-alive",
+            "description": "Set allowable target limits, step size, and the unified relay keep-alive timer.",
+            "data": {
+              "min_temp": "Minimum target temperature",
+              "max_temp": "Maximum target temperature",
+              "target_temp_step": "Target temperature step",
+              "keep_alive_interval_seconds": "Keep-alive interval"
+            },
+            "data_description": {
+              "min_temp": "Lowest setpoint allowed on the thermostat.",
+              "max_temp": "Highest setpoint allowed on the thermostat.",
+              "target_temp_step": "Increment used when adjusting the target temperature.",
+              "keep_alive_interval_seconds": "Seconds between active relay turn-on refreshes (0 disables). Refreshes hardware auto-off timers while active without idle traffic."
+            }
+          }
+        }
+      },
+      "heating": {
+        "title": "Heating rules",
+        "description": "**Step {step_num} of {total_steps}** · Relay: `{relay_entity}`\n\nAt **{sample_target} {unit}** target: starts ON at **≤ {sample_start_at} {unit}** and stops OFF at **≥ {sample_stop_at} {unit}**.",
+        "sections": {
+          "temperature_band": {
+            "name": "Temperature band",
+            "description": "Choose how far below target heating starts and how far above target it stops.",
+            "data": {
+              "heat_start_below_target": "Start heating below target",
+              "heat_stop_above_target": "Stop heating above target"
+            },
+            "data_description": {
+              "heat_start_below_target": "Turns heating ON once water drops this far below target.",
+              "heat_stop_above_target": "Turns heating OFF once water rises this far above target."
+            }
+          },
+          "protection": {
+            "name": "Cycle & safety protection",
+            "description": "Run limit and cooldown become live-adjustable number entities on the device page (zero reload).",
+            "data": {
+              "heat_min_cycle_minutes": "Minimum cycle duration",
+              "heat_run_limit_minutes": "Default run limit",
+              "heat_cooldown_minutes": "Default cooldown"
+            },
+            "data_description": {
+              "heat_min_cycle_minutes": "Minimum ON and OFF time to reduce relay wear (0 disables). Safety stops and run limit always override this.",
+              "heat_run_limit_minutes": "Maximum continuous heating time before forcing a stop (0 disables).",
+              "heat_cooldown_minutes": "Minimum rest time after heating stops before restarting (0 disables)."
+            }
+          },
+          "gates": {
+            "name": "Environmental gates (optional)",
+            "description": "Restrict heating by sun position or weather conditions. Fails closed if an entity is unavailable.",
+            "data": {
+              "heat_sun_entity": "Sun entity",
+              "heat_weather_entity": "Weather entity",
+              "heat_allowed_weather_states": "Allowed weather conditions"
+            },
+            "data_description": {
+              "heat_sun_entity": "Only allow heating when this sun entity is above the horizon.",
+              "heat_weather_entity": "Only allow heating when this weather entity matches an allowed condition.",
+              "heat_allowed_weather_states": "Weather conditions during which heating is permitted."
+            }
+          }
+        }
+      },
+      "cooling": {
+        "title": "Cooling rules",
+        "description": "**Step {step_num} of {total_steps}** · Relay: `{relay_entity}`\n\nAt **{sample_target} {unit}** target: starts ON at **≥ {sample_start_at} {unit}** and stops OFF at **≤ {sample_stop_at} {unit}**.",
+        "sections": {
+          "temperature_band": {
+            "name": "Temperature band",
+            "description": "Choose how far above target cooling starts and how far below target it stops.",
+            "data": {
+              "cool_start_above_target": "Start cooling above target",
+              "cool_stop_below_target": "Stop cooling below target"
+            },
+            "data_description": {
+              "cool_start_above_target": "Turns cooling ON once water rises this far above target.",
+              "cool_stop_below_target": "Turns cooling OFF once water drops this far below target."
+            }
+          },
+          "protection": {
+            "name": "Cycle & safety protection",
+            "description": "Run limit and cooldown become live-adjustable number entities on the device page (zero reload).",
+            "data": {
+              "cool_min_cycle_minutes": "Minimum cycle duration",
+              "cool_run_limit_minutes": "Default run limit",
+              "cool_cooldown_minutes": "Default cooldown"
+            },
+            "data_description": {
+              "cool_min_cycle_minutes": "Minimum ON and OFF time to protect equipment (0 disables). Safety stops and run limit always override this.",
+              "cool_run_limit_minutes": "Maximum continuous cooling time before forcing a stop (0 disables).",
+              "cool_cooldown_minutes": "Minimum rest time after cooling stops before restarting (0 disables)."
+            }
+          },
+          "gates": {
+            "name": "Environmental gates (optional)",
+            "description": "Restrict cooling by sun position or weather conditions. Fails closed if an entity is unavailable.",
+            "data": {
+              "cool_sun_entity": "Sun entity",
+              "cool_weather_entity": "Weather entity",
+              "cool_allowed_weather_states": "Allowed weather conditions"
+            },
+            "data_description": {
+              "cool_sun_entity": "Only allow cooling when this sun entity is above the horizon.",
+              "cool_weather_entity": "Only allow cooling when this weather entity matches an allowed condition.",
+              "cool_allowed_weather_states": "Weather conditions during which cooling is permitted."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "no_relay_configured": "Select at least one relay switch (heater, cooler, or both).",
+      "same_heater_and_cooler": "Heater and cooler must use different relay switches.",
+      "invalid_temp_range": "Maximum target temperature must be higher than minimum target temperature.",
+      "relay_already_configured": "Relay {relay_entity} is already used by another Water Thermostat Controller.",
+      "run_limit_below_min_cycle": "Minimum cycle duration cannot exceed the active run limit."
+    },
+    "abort": {
+      "already_configured": "A Water Thermostat Controller with this sensor and relay combination is already configured.",
+      "already_in_progress": "Configuration for this Water Thermostat Controller is already in progress."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Core thermostat",
+        "description": "Update sensor, relays, range, or keep-alive (**{unit}**). Saving reloads once cleanly; live **Run Limit** and **Cooldown** slider values are preserved untouched.",
+        "data": {
+          "temperature_sensor": "Temperature sensor",
+          "heater_switch": "Heater relay switch",
+          "cooler_switch": "Cooler relay switch"
+        },
+        "data_description": {
+          "temperature_sensor": "Water temperature sensor used for control and chart history.",
+          "heater_switch": "Optional physical switch controlling the heating element.",
+          "cooler_switch": "Optional physical switch controlling the cooling element."
+        },
+        "sections": {
+          "thermostat_limits": {
+            "name": "Range & keep-alive",
+            "description": "Set allowable target limits, step size, and the unified relay keep-alive timer.",
+            "data": {
+              "min_temp": "Minimum target temperature",
+              "max_temp": "Maximum target temperature",
+              "target_temp_step": "Target temperature step",
+              "keep_alive_interval_seconds": "Keep-alive interval"
+            },
+            "data_description": {
+              "min_temp": "Lowest setpoint allowed on the thermostat.",
+              "max_temp": "Highest setpoint allowed on the thermostat.",
+              "target_temp_step": "Increment used when adjusting the target temperature.",
+              "keep_alive_interval_seconds": "Seconds between active relay turn-on refreshes (0 disables)."
+            }
+          }
+        }
+      },
+      "heating": {
+        "title": "Heating rules",
+        "description": "**Step {step_num} of {total_steps}** · Relay: `{relay_entity}`\n\nAt **{sample_target} {unit}** target: starts ON at **≤ {sample_start_at} {unit}** and stops OFF at **≥ {sample_stop_at} {unit}**.\n\n**Run Limit & Cooldown** stay live on the device page (zero reload).",
+        "sections": {
+          "temperature_band": {
+            "name": "Temperature band",
+            "description": "Choose how far below target heating starts and how far above target it stops.",
+            "data": {
+              "heat_start_below_target": "Start heating below target",
+              "heat_stop_above_target": "Stop heating above target"
+            },
+            "data_description": {
+              "heat_start_below_target": "Turns heating ON once water drops this far below target.",
+              "heat_stop_above_target": "Turns heating OFF once water rises this far above target."
+            }
+          },
+          "protection": {
+            "name": "Cycle protection",
+            "description": "Minimum cycle duration prevents short-cycling without overriding safety cutoffs or run limit.",
+            "data": {
+              "heat_min_cycle_minutes": "Minimum cycle duration"
+            },
+            "data_description": {
+              "heat_min_cycle_minutes": "Minimum ON and OFF time to reduce relay wear (0 disables). Safety stops and run limit always override this."
+            }
+          },
+          "gates": {
+            "name": "Environmental gates (optional)",
+            "description": "Restrict heating by sun position or weather conditions. Fails closed if an entity is unavailable.",
+            "data": {
+              "heat_sun_entity": "Sun entity",
+              "heat_weather_entity": "Weather entity",
+              "heat_allowed_weather_states": "Allowed weather conditions"
+            },
+            "data_description": {
+              "heat_sun_entity": "Only allow heating when this sun entity is above the horizon.",
+              "heat_weather_entity": "Only allow heating when this weather entity matches an allowed condition.",
+              "heat_allowed_weather_states": "Weather conditions during which heating is permitted."
+            }
+          }
+        }
+      },
+      "cooling": {
+        "title": "Cooling rules",
+        "description": "**Step {step_num} of {total_steps}** · Relay: `{relay_entity}`\n\nAt **{sample_target} {unit}** target: starts ON at **≥ {sample_start_at} {unit}** and stops OFF at **≤ {sample_stop_at} {unit}**.\n\n**Run Limit & Cooldown** stay live on the device page (zero reload).",
+        "sections": {
+          "temperature_band": {
+            "name": "Temperature band",
+            "description": "Choose how far above target cooling starts and how far below target it stops.",
+            "data": {
+              "cool_start_above_target": "Start cooling above target",
+              "cool_stop_below_target": "Stop cooling below target"
+            },
+            "data_description": {
+              "cool_start_above_target": "Turns cooling ON once water rises this far above target.",
+              "cool_stop_below_target": "Turns cooling OFF once water drops this far below target."
+            }
+          },
+          "protection": {
+            "name": "Cycle protection",
+            "description": "Minimum cycle duration prevents short-cycling without overriding safety cutoffs or run limit.",
+            "data": {
+              "cool_min_cycle_minutes": "Minimum cycle duration"
+            },
+            "data_description": {
+              "cool_min_cycle_minutes": "Minimum ON and OFF time to protect equipment (0 disables). Safety stops and run limit always override this."
+            }
+          },
+          "gates": {
+            "name": "Environmental gates (optional)",
+            "description": "Restrict cooling by sun position or weather conditions. Fails closed if an entity is unavailable.",
+            "data": {
+              "cool_sun_entity": "Sun entity",
+              "cool_weather_entity": "Weather entity",
+              "cool_allowed_weather_states": "Allowed weather conditions"
+            },
+            "data_description": {
+              "cool_sun_entity": "Only allow cooling when this sun entity is above the horizon.",
+              "cool_weather_entity": "Only allow cooling when this weather entity matches an allowed condition.",
+              "cool_allowed_weather_states": "Weather conditions during which cooling is permitted."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "no_relay_configured": "Select at least one relay switch (heater, cooler, or both).",
+      "same_heater_and_cooler": "Heater and cooler must use different relay switches.",
+      "invalid_temp_range": "Maximum target temperature must be higher than minimum target temperature.",
+      "relay_already_configured": "Relay {relay_entity} is already used by another Water Thermostat Controller.",
+      "run_limit_below_min_cycle": "Minimum cycle duration cannot exceed the active run limit."
+    }
+  },
+  "selector": {
+    "weather_state": {
+      "options": {
+        "clear-night": "Clear night",
+        "cloudy": "Cloudy",
+        "exceptional": "Exceptional",
+        "fog": "Fog",
+        "hail": "Hail",
+        "lightning": "Lightning",
+        "lightning-rainy": "Lightning & rainy",
+        "partlycloudy": "Partly cloudy",
+        "pouring": "Pouring",
+        "rainy": "Rainy",
+        "snowy": "Snowy",
+        "snowy-rainy": "Snowy & rainy",
+        "sunny": "Sunny",
+        "windy": "Windy",
+        "windy-variant": "Windy (variant)"
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "heat_run_limit": {
+        "name": "Heat run limit"
+      },
+      "heat_cooldown": {
+        "name": "Heat cooldown"
+      },
+      "cool_run_limit": {
+        "name": "Cool run limit"
+      },
+      "cool_cooldown": {
+        "name": "Cool cooldown"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "off": "Off",
+          "idle": "Idle",
+          "heating": "Heating",
+          "cooling": "Cooling"
+        }
+      },
+      "reason": {
+        "name": "Reason",
+        "state": {
+          "off": "Off",
+          "demand": "Demand active",
+          "min_cycle_hold": "Min cycle hold",
+          "target_reached": "Target reached",
+          "within_band": "Within temperature band",
+          "cooldown": "Cooldown",
+          "min_cycle_wait": "Min cycle wait",
+          "run_limit_reached": "Run limit reached",
+          "sun_below_horizon": "Sun below horizon",
+          "weather_blocked": "Weather blocked",
+          "sun_and_weather_blocked": "Sun & weather blocked",
+          "sensor_unavailable": "Sensor unavailable",
+          "relay_unavailable": "Relay unavailable",
+          "interlock_blocked": "Interlock blocked",
+          "relay_override_off": "Relay turned off externally"
+        }
+      },
+      "target_temperature": {
+        "name": "Target temperature"
+      },
+      "temperature_while_heating": {
+        "name": "Temperature while heating"
+      },
+      "temperature_while_cooling": {
+        "name": "Temperature while cooling"
+      }
+    }
+  }
+}
