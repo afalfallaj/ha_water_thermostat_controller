@@ -1,11 +1,7 @@
 """Tests for history helpers and LTS chart sensors."""
 from __future__ import annotations
 
-from homeassistant.components.sensor import SensorDeviceClass
-
 from custom_components.climate_guard_switch.const import (
-    ALL_REASON_VALUES,
-    ALL_STATUS_VALUES,
     CONF_COOLER_SWITCH,
     CONF_HEATER_SWITCH,
     CONF_TEMPERATURE_SENSOR,
@@ -19,8 +15,6 @@ from custom_components.climate_guard_switch.history import (
 from custom_components.climate_guard_switch.sensor import (
     HistoryTargetTemperatureSensor,
     HistoryTraceSensor,
-    ThermostatReasonSensor,
-    ThermostatStatusSensor,
     _chart_sensors,
     async_setup_entry,
 )
@@ -116,7 +110,7 @@ async def test_chart_sensors_single_target_and_per_channel_traces() -> None:
     assert heat_trace._attr_native_value is None
 
 
-async def test_status_and_reason_sensors_enum_and_setup_entry() -> None:
+async def test_sensor_setup_entry_registers_only_lts_chart_sensors() -> None:
     hass = _HomeAssistant()
     entry = _ConfigEntry(
         entry_id="e1",
@@ -129,23 +123,11 @@ async def test_status_and_reason_sensors_enum_and_setup_entry() -> None:
     coord = ClimateGuardCoordinator(hass, entry)
     entry.runtime_data = coord
 
-    status_sensor = ThermostatStatusSensor(coord, entry)
-    assert status_sensor._attr_device_class == SensorDeviceClass.ENUM
-    assert status_sensor._attr_options == list(ALL_STATUS_VALUES)
-    assert len(status_sensor._attr_options) == 4
-
-    reason_sensor = ThermostatReasonSensor(coord, entry)
-    assert reason_sensor._attr_device_class == SensorDeviceClass.ENUM
-    assert reason_sensor._attr_options == list(ALL_REASON_VALUES)
-    assert len(reason_sensor._attr_options) == 15
-
     added = []
     await async_setup_entry(hass, entry, added.extend)
-    assert len(added) == 5
+    assert len(added) == 3
     keys = {s._attr_translation_key for s in added}
     assert keys == {
-        "status",
-        "reason",
         "target_temperature",
         "temperature_while_heating",
         "temperature_while_cooling",

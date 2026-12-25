@@ -65,6 +65,17 @@ class WaterThermostatExtraStoredData(ExtraStoredData):
             return None
 
 
+_NATIVE_CLIMATE_ATTRS = frozenset(
+    {
+        "status",
+        "hvac_mode",
+        "hvac_action",
+        "current_temperature",
+        "target_temperature",
+    }
+)
+
+
 class WaterThermostatEntity(
     CoordinatorEntity[ClimateGuardCoordinator],
     ClimateEntity,
@@ -122,6 +133,15 @@ class WaterThermostatEntity(
     @property
     def target_temperature_step(self) -> float:
         return self.coordinator.target_temp_step
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Expose reason and timing/band/gate attributes without duplicating native fields."""
+        return {
+            key: value
+            for key, value in (self.coordinator.data or {}).items()
+            if key not in _NATIVE_CLIMATE_ATTRS
+        }
 
     @property
     def extra_restore_state_data(self) -> WaterThermostatExtraStoredData:

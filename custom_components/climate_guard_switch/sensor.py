@@ -1,7 +1,7 @@
-"""Status and long-term-statistics chart sensors for Water Thermostat Controller."""
+"""Long-term-statistics chart sensors for Water Thermostat Controller."""
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -15,8 +15,6 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
-    ALL_REASON_VALUES,
-    ALL_STATUS_VALUES,
     CHANNEL_COOL,
     CHANNEL_HEAT,
     CHANNEL_TRACE_SUFFIX,
@@ -29,48 +27,6 @@ from .history import compute_trace_temperature, device_info, entry_config
 
 if TYPE_CHECKING:
     from . import WaterThermostatConfigEntry
-
-
-class ThermostatStatusSensor(CoordinatorEntity[ClimateGuardCoordinator], SensorEntity):
-    """Truthful status sensor exposing rich diagnostic attributes."""
-
-    _attr_has_entity_name = True
-    _attr_translation_key = "status"
-    _attr_device_class = SensorDeviceClass.ENUM
-    _attr_options = list(ALL_STATUS_VALUES)
-    _attr_icon = "mdi:water-thermometer"
-
-    def __init__(self, coordinator: ClimateGuardCoordinator, entry: ConfigEntry) -> None:
-        super().__init__(coordinator)
-        self._attr_unique_id = f"{entry.entry_id}_status"
-        self._attr_device_info = device_info(entry)
-
-    @property
-    def native_value(self) -> str:
-        return self.coordinator.status
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        return dict(self.coordinator.data or {})
-
-
-class ThermostatReasonSensor(CoordinatorEntity[ClimateGuardCoordinator], SensorEntity):
-    """Dedicated enum sensor explaining the thermostat's current phase."""
-
-    _attr_has_entity_name = True
-    _attr_translation_key = "reason"
-    _attr_device_class = SensorDeviceClass.ENUM
-    _attr_options = list(ALL_REASON_VALUES)
-    _attr_icon = "mdi:information-outline"
-
-    def __init__(self, coordinator: ClimateGuardCoordinator, entry: ConfigEntry) -> None:
-        super().__init__(coordinator)
-        self._attr_unique_id = f"{entry.entry_id}_reason"
-        self._attr_device_info = device_info(entry)
-
-    @property
-    def native_value(self) -> str:
-        return self.coordinator.reason
 
 
 class HistoryTargetTemperatureSensor(
@@ -172,11 +128,6 @@ async def async_setup_entry(
     entry: WaterThermostatConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up status and LTS chart sensors."""
+    """Set up LTS chart sensors."""
     coordinator: ClimateGuardCoordinator = entry.runtime_data
-    entities: list[SensorEntity] = [
-        ThermostatStatusSensor(coordinator, entry),
-        ThermostatReasonSensor(coordinator, entry),
-    ]
-    entities.extend(_chart_sensors(coordinator, entry))
-    async_add_entities(entities)
+    async_add_entities(_chart_sensors(coordinator, entry))

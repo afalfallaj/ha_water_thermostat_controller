@@ -10,8 +10,6 @@ from custom_components.climate_guard_switch.config_flow import (
     _step1_schema,
 )
 from custom_components.climate_guard_switch.const import (
-    ALL_REASON_VALUES,
-    ALL_STATUS_VALUES,
     CHANNEL_COOL,
     CHANNEL_HEAT,
     CONF_COOLER_SWITCH,
@@ -118,15 +116,11 @@ def test_every_error_and_abort_key_is_translated() -> None:
     assert "reconfigure" not in EN["config"]["step"]
 
 
-def test_weather_selector_and_status_enum_states_are_translated() -> None:
+def test_weather_selector_states_are_translated() -> None:
     weather_opts = EN["selector"]["weather_state"]["options"]
     assert set(WEATHER_STATES) == set(weather_opts)
-
-    status_states = EN["entity"]["sensor"]["status"]["state"]
-    assert set(ALL_STATUS_VALUES) == set(status_states)
-
-    reason_states = EN["entity"]["sensor"]["reason"]["state"]
-    assert set(ALL_REASON_VALUES) == set(reason_states)
+    assert "status" not in EN["entity"]["sensor"]
+    assert "reason" not in EN["entity"]["sensor"]
 
 
 def test_every_entity_translation_key_has_a_name() -> None:
@@ -148,12 +142,10 @@ def test_every_entity_translation_key_has_a_name() -> None:
     number_keys = {n._attr_translation_key for n in _limit_numbers(coord, entry)}
 
     assert {
-        "status",
-        "reason",
         "target_temperature",
         "temperature_while_heating",
         "temperature_while_cooling",
-    } <= sensor_keys
+    } == sensor_keys
     assert {"heat_run_limit", "heat_cooldown", "cool_run_limit", "cool_cooldown"} == number_keys
 
     for key in sensor_keys:

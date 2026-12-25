@@ -98,20 +98,7 @@ WEATHER_STATES: tuple[str, ...] = (
     "windy-variant",
 )
 
-# Truthful phase values (sensor.<name>_status)
-STATUS_OFF = "off"
-STATUS_IDLE = "idle"
-STATUS_HEATING = "heating"
-STATUS_COOLING = "cooling"
-
-ALL_STATUS_VALUES: tuple[str, ...] = (
-    STATUS_OFF,
-    STATUS_IDLE,
-    STATUS_HEATING,
-    STATUS_COOLING,
-)
-
-# Dedicated reason values (sensor.<name>_reason)
+# Dedicated reason values (climate.<name> attribute: reason)
 REASON_OFF = "off"
 REASON_DEMAND = "demand"
 REASON_MIN_CYCLE_HOLD = "min_cycle_hold"

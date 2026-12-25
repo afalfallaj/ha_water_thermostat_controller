@@ -27,8 +27,6 @@ A minimalist, single-device Home Assistant custom integration for guarded water 
   - Optional per-channel **Sun** (`above_horizon`) and **Weather** condition allow-list inside a collapsible **Environmental gates** section. Unavailable/unknown states fail closed.
 
 - **Long-Term Statistics (LTS) Chart Sensors**:
-  - `sensor.<name>_status` (pure phase enum: `off`, `idle`, `heating`, `cooling` + structured attributes)
-  - `sensor.<name>_reason` (dedicated reason enum: `demand`, `min_cycle_hold`, `within_band`, `target_reached`, `cooldown`, `min_cycle_wait`, `run_limit_reached`, `sun_below_horizon`, `weather_blocked`, `sun_and_weather_blocked`, `sensor_unavailable`, `relay_unavailable`, `interlock_blocked`, `relay_override_off`)
   - `sensor.<name>_target_temperature` (single target sensor)
   - `sensor.<name>_temperature_while_heating` (if heater configured)
   - `sensor.<name>_temperature_while_cooling` (if cooler configured)
@@ -37,16 +35,14 @@ A minimalist, single-device Home Assistant custom integration for guarded water 
 
 | Platform | Entity | Notes |
 |---|---|---|
-| `climate` | `<name>` | Main thermostat (`off` / `heat` / `cool`) |
+| `climate` | `<name>` | Main thermostat (`off` / `heat` / `cool`), truthful `hvac_action`, plus `reason`, `blocked_reasons`, thresholds, and timer attributes |
 | `number` | `<name> Heat run limit`, `Heat cooldown` | Created if heater relay is configured; live `entry.options` update |
 | `number` | `<name> Cool run limit`, `Cool cooldown` | Created if cooler relay is configured; live `entry.options` update |
-| `sensor` | `<name> Status` | Truthful phase enum (`off` / `idle` / `heating` / `cooling`) + attributes |
-| `sensor` | `<name> Reason` | Dedicated reason enum (15 values) |
 | `sensor` | `<name> Target temperature` | Temperature LTS sensor for charts |
 | `sensor` | `<name> Temperature while heating` | Only populated while physical heater relay is `on` |
 | `sensor` | `<name> Temperature while cooling` | Only populated while physical cooler relay is `on` |
 
-**10 entities** for dual Heat + Cool, **7 entities** for single-channel setups.
+**8 entities** for dual Heat + Cool, **5 entities** for single-channel setups.
 
 ## Configuration
 

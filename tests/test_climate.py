@@ -100,6 +100,15 @@ async def test_restore_extra_data_and_controls() -> None:
     assert entity.hvac_mode == HVACMode.HEAT
     assert entity.native_target_temperature == 32.0
     assert entity.hvac_action == HVACAction.HEATING
+    attrs = entity.extra_state_attributes
+    assert attrs["reason"] == "demand"
+    assert attrs["blocked_reasons"] == []
+    assert "heat_start_at" in attrs
+    assert "heat_stop_at" in attrs
+    assert "cooldown_remaining_seconds" in attrs
+    # Must NOT duplicate native ClimateEntity properties
+    for native_key in ("status", "hvac_mode", "hvac_action", "current_temperature", "target_temperature"):
+        assert native_key not in attrs
 
     # Clamps temperature above max_temp
     await entity.async_set_temperature(**{ATTR_TEMPERATURE: 99.0})

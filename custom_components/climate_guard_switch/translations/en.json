@@ -304,35 +304,6 @@
       }
     },
     "sensor": {
-      "status": {
-        "name": "Status",
-        "state": {
-          "off": "Off",
-          "idle": "Idle",
-          "heating": "Heating",
-          "cooling": "Cooling"
-        }
-      },
-      "reason": {
-        "name": "Reason",
-        "state": {
-          "off": "Off",
-          "demand": "Demand active",
-          "min_cycle_hold": "Min cycle hold",
-          "target_reached": "Target reached",
-          "within_band": "Within temperature band",
-          "cooldown": "Cooldown",
-          "min_cycle_wait": "Min cycle wait",
-          "run_limit_reached": "Run limit reached",
-          "sun_below_horizon": "Sun below horizon",
-          "weather_blocked": "Weather blocked",
-          "sun_and_weather_blocked": "Sun & weather blocked",
-          "sensor_unavailable": "Sensor unavailable",
-          "relay_unavailable": "Relay unavailable",
-          "interlock_blocked": "Interlock blocked",
-          "relay_override_off": "Relay turned off externally"
-        }
-      },
       "target_temperature": {
         "name": "Target temperature"
       },
